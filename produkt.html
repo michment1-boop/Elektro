@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title id="pageTitle">Detail Produktu - Elektronika Pro</title>
+    <style>
+        /* VIZUÁLNE ÚPRAVY: Konzistentná paleta a štýly */
+        :root{ 
+            --brand-900:#1a202c; 
+            --brand-700:#3182ce; 
+            --brand-500:#63b3ed; 
+            --accent:#ffb400; 
+            --muted:#718096; 
+            --card:#ffffff; 
+            --glass: rgba(255,255,255,0.06); 
+            --radius:16px; 
+            --action-green: #48bb48; 
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+        }
+        *{box-sizing:border-box}
+        body{margin:0;background:linear-gradient(180deg,#f7f9fc, #e3e8f0);color:var(--brand-900)}
+        header{
+            background:var(--brand-900); 
+            color:white;
+            padding:20px 24px;
+            display:flex;
+            align-items:center;
+            gap:20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo{display:flex;align-items:center;gap:12px}
+        .logo svg{width:48px;height:48px}
+        nav{margin-left:auto;display:flex;gap:12px}
+        /* ÚPRAVA NAVIGÁCIE: Tlačidlá s paddingom a zaoblením */
+        nav a{
+            color:rgba(255,255,255,0.92);
+            text-decoration:none;
+            font-weight:600;
+            padding: 8px 12px; 
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15); 
+            color: white;
+        }
+        .container{max-width:1200px;margin:32px auto;padding:0 16px}
+        .product-detail{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:32px;background:var(--card);border-radius:var(--radius);box-shadow:0 10px 30px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;}
+        
+        /* Obal pre obrázok a galériu */
+        .image-gallery-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .main-image-display img{
+            width:100%;
+            max-height:400px;
+            object-fit:contain;
+            border-radius:8px;
+            background:linear-gradient(180deg,#fff,#f3f7ff);
+        }
+        .thumbnails {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 5px; 
+        }
+        .thumbnails img {
+            width: 70px; /* Väčšia miniatúra */
+            height: 70px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: border-color 0.2s, opacity 0.2s;
+        }
+        .thumbnails img:hover, .thumbnails img.active {
+            border-color: var(--brand-700);
+            opacity: 1;
+        }
+
+        .muted{color:var(--muted);font-size:16px}
+        
+        /* ŠTÝLY PRE MOCKUP (hlavná sekcia) */
+        .tags-row {
+            display: flex; gap: 10px; margin-bottom: 15px;
+        }
+        .tag-black-friday {
+            background: #000; color: white; padding: 5px 10px; font-size: 0.8em; font-weight: 700; border-radius: 4px;
+        }
+        .tag-doprava {
+            background: #e6fffa; color: #319795; padding: 5px 10px; font-size: 0.8em; font-weight: 700; border-radius: 4px;
+        }
+        .rating {
+            color: var(--accent); font-size: 1.2em; margin-bottom: 20px;
+        }
+        .price-box {
+            margin: 25px 0; padding: 15px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee;
+        }
+        .price-main {
+            font-size: 2.2em; font-weight: 800; color: var(--brand-900);
+        }
+        .price-original {
+            text-decoration: line-through; color: var(--muted); font-size: 0.9em; margin-left: 10px;
+        }
+        .price-savings {
+            color: var(--action-green); font-weight: 600; font-size: 0.9em;
+        }
+        .shipping-info {
+            margin-top: 30px; padding: 15px; border: 1px dashed #e2e8f0; border-radius: var(--radius); background: #f7f9fc;
+        }
+        .shipping-info span { font-weight: 600; }
+        .action-row {
+            display: flex; gap: 15px; margin-top: 25px; align-items: center;
+        }
+        .btn-koza { 
+            background: var(--action-green); color: white; padding: 14px 25px; border-radius: 6px; border: none; cursor: pointer; font-size: 1.1em; font-weight: 600; transition: background 0.3s; display: flex; gap: 8px; align-items: center; box-shadow: 0 4px 10px rgba(72, 187, 72, 0.3);
+        }
+        .btn-koza:hover { background: #3c9e3c; }
+        .btn-secondary { 
+            background: var(--brand-700); color: white; padding: 14px 25px; border-radius: 6px; border: none; cursor: pointer; font-size: 1.1em; font-weight: 600; transition: background 0.3s; display: flex; gap: 8px; align-items: center; box-shadow: 0 4px 10px rgba(49, 130, 206, 0.3);
+        }
+        .btn-secondary:hover { background: var(--brand-500); }
+        .detail-section-header {
+            margin-top: 50px; margin-bottom: 30px; text-align: center; border-bottom: 2px solid var(--brand-700); padding-bottom: 15px; position: relative;
+        }
+        .detail-section-header h3 {
+            margin: 0; color: var(--brand-700); font-size: 1.2em; font-weight: 700; background: white; padding: 0 20px; display: inline-block; position: relative; top: 10px;
+        }
+        .specs-header {
+            color: var(--brand-900); font-weight: 600; margin-top: 20px; padding: 10px 0; font-size: 0.95em;
+        }
+        .specs-section img {
+            max-width: 450px; 
+            float: right; 
+            margin: 0 0 20px 20px;
+            border-radius: var(--radius);
+        }
+        .specs-section h2 { margin-top: 30px; }
+        .specs-section ul { list-style: disc; margin-left: 20px; padding-left: 0; }
+        .specs-section ul li { margin-bottom: 8px; line-height: 1.4; }
+        .specs-section strong { font-weight: 700; }
+        .specs-section:after { content: ""; display: table; clear: both; }
+
+        @media (max-width: 768px) { .product-detail { grid-template-columns: 1fr; } .action-row { flex-direction: column; } .btn-koza, .btn-secondary { width: 100%; justify-content: center; } }
+    </style>
+</head>
+<body>
+<header>
+<a href="stranka.html" style="text-decoration:none; color:white;">
+<div class="logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <rect x="6" y="6" width="36" height="36" rx="8" fill="var(--brand-700)"/>
+        <path d="M12 18H36V22H16V26H36V30H12V34H36" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+        <div style="font-weight:800">Elektronika Pro</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.9)">Profesionálny e-shop</div>
+    </div>
+</div>
+</a>
+    <nav>
+        <a href="kosik.html">Košík</a>
+        <a href="stranka.html#products">Produkty</a>
+        <a href="onas.html" target="_blank">O nás</a>
+        <a href="kontakt.html" target="_blank">Kontakt</a>
+        <a href="admin.html" target="_blank">Admin</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div id="productDetailContainer">
+        </div>
+    
+    <section id="fullDetailsSection">
+        <div id="fullDetailsContent" style="padding: 0 16px;">
+            </div>
+    </section>
+</main>
+
+<script>
+    // --- Globálne premenné a funkcie ---
+    let currentMainImage = '';
+
+    function getProducts(){
+        const p = localStorage.getItem('products');
+        return p ? JSON.parse(p) : [];
+    }
+    function getCart(){ return JSON.parse(localStorage.getItem('demo_cart')||'[]'); }
+    function setCart(c){ localStorage.setItem('demo_cart',JSON.stringify(c)); }
+    function getComparisonList(){ return JSON.parse(localStorage.getItem('comparison_list') || '[]'); }
+    function setComparisonList(list){ localStorage.setItem('comparison_list', JSON.stringify(list)); }
+    
+    function addToCart(id){ 
+        const cart = getCart(); 
+        const item = cart.find(x => x.id === id); 
+        if(item) item.q++; 
+        else cart.push({id, q:1}); 
+        setCart(cart); 
+        alert('Produkt bol pridaný do košíka!'); 
+    }
+
+    function addToComparison(id) {
+        let list = getComparisonList();
+        const maxItems = 4;
+
+        if (list.includes(id)) {
+            alert('Produkt už je pridaný do porovnania!');
+            window.location.href = 'porovnanie.html';
+            return;
+        }
+
+        if (list.length >= maxItems) {
+            alert(`Nemôžete pridať viac ako ${maxItems} produktov. Prosím, odstráňte nejaký produkt predtým, než pridáte nový.`);
+            window.location.href = 'porovnanie.html';
+            return;
+        }
+        
+        list.push(id);
+        setComparisonList(list);
+        
+        if (confirm('Produkt bol pridaný do porovnania. Chcete prejsť na stránku porovnávania?')) {
+            window.location.href = 'porovnanie.html';
+        }
+    }
+
+    function startReservation(id) {
+        window.location.href = 'rezervacia.html?id=' + id;
+    }
+
+    // Zmena hlavného obrázka pri kliknutí na miniatúru
+    function changeMainImage(newSrc, element) {
+        const mainImage = document.getElementById('mainProductImage');
+        const thumbnails = document.querySelectorAll('.thumbnails img');
+        
+        mainImage.src = newSrc;
+        currentMainImage = newSrc;
+
+        thumbnails.forEach(img => img.classList.remove('active'));
+        element.classList.add('active');
+    }
+
+    function renderProductDetail(){
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        const products = getProducts();
+        const product = products.find(p => p.id === productId);
+        const container = document.getElementById('productDetailContainer');
+        const fullDetailsSection = document.getElementById('fullDetailsSection');
+        const fullDetailsContent = document.getElementById('fullDetailsContent');
+
+        if (!product) {
+            container.innerHTML = `<h2>Produkt nenájdený</h2><p class="muted">Produkt s ID ${productId} neexistuje.</p><a href="stranka.html" style="color:var(--brand-700)">Späť na produkty</a>`;
+            document.getElementById('pageTitle').innerText = "Produkt nenájdený";
+            return;
+        }
+
+        document.getElementById('pageTitle').innerText = product.title + " - Detail";
+        currentMainImage = product.img;
+
+        // Vypočítané demo ceny pre vizuálne efekty
+        const originalPrice = product.price * 1.05; 
+        const savings = originalPrice - product.price;
+
+        // Dynamické generovanie miniatúr
+        let thumbnailsHTML = '';
+        const galleryUrls = [product.img, ...(product.gallery || [])].filter(url => url);
+
+        galleryUrls.forEach((url, index) => {
+            const isActive = index === 0 ? 'active' : '';
+            thumbnailsHTML += `<img src="${url}" alt="Miniatúra ${index + 1}" class="${isActive}" onclick="changeMainImage('${url}', this)">`;
+        });
+        
+        // --- Spracovanie dlhého popisu ---
+        const specsExample = "Smartfón, 6.9\" uhlopriečka • OLED displej • 2868 x 1320 px • obnovovacia frekvencia 120 Hz • procesor Apple A18 Pro (6jadrový) • interná pamäť 256 GB • zadný fotoaparát 48 (2/2). (f/2.8) Mpx • optická stabilizácia • predný fotoaparát 12 (f/1.9) Mpx • Dual SIM (nano SIM a eSIM) • NFC • Bluetooth • 5G • GPS • Wi-Fi • USB-C • zvýšená odolnosť s certifikáciou IP6 • bezdrôtové nabíjanie, rýchlonabíjanie";
+
+        if (product.fullDesc) {
+             fullDetailsContent.innerHTML = `
+                <div class="detail-section-header">
+                    <h3 style="background:var(--card);">${'POPIS A PARAMETRE'}</h3>
+                </div>
+                
+                <div class="specs-header">
+                    ${specsExample}
+                </div>
+
+                <div class="specs-section">
+                    
+                    ${product.gallery && product.gallery.length > 0 ? `<img src="${product.gallery[0]}" alt="Detailný pohľad na produkt" />` : ''}
+
+                    ${product.fullDesc}
+                    
+                    <h2 style="margin-top: 30px;">Kľúčové vlastnosti (Demo):</h2>
+                    <ul>
+                        <li>Dva profesionálne <strong>48 Mpx fotoaparáty</strong> na zadnej strane + <strong>12 Mpx teleobjektív s 5× zoomom</strong></li>
+                        <li>Nahrávanie <strong>4K Dolby Vision</strong> videí</li>
+                        <li>Stenčené rámčeky – ešte väčší <strong>Super Retina XDR displej</strong> s uhlopriečkou <strong>6,9 palca a 120 Hz</strong></li>
+                        <li>Prvotriedna <strong>konštrukciu z titánu</strong></li>
+                    </ul>
+                </div>
+            `;
+        } else {
+            fullDetailsSection.style.display = 'none';
+        }
+
+
+        // Vloženie hlavného obsahu
+        container.innerHTML = `
+            <div class="product-detail">
+                <div class="image-gallery-wrapper">
+                    <div class="main-image-display">
+                        <img id="mainProductImage" src="${product.img}" alt="${product.title}">
+                    </div>
+                    <div class="thumbnails">
+                        ${thumbnailsHTML}
+                    </div>
+                </div>
+
+                <div class="product-info">
+                    <h1>${product.title}</h1>
+
+                    <div class="tags-row">
+                        <div class="tag-black-friday">BLACK FRIDAY</div>
+                        <div class="tag-doprava">DOPRAVA ZADARMO</div>
+                    </div>
+
+                    <div class="rating">
+                        ★★★★★ <span style="font-size:0.8em; color: var(--muted); margin-left: 5px;">(5 hodnotení)</span>
+                    </div>
+
+                    <div class="muted" style="margin-bottom: 5px;">
+                        ${product.desc}
+                    </div>
+                    
+                    <div class="price-box">
+                        <div class="price-main">
+                            ${product.price.toFixed(2)} €
+                            <span class="price-original">${originalPrice.toFixed(2)} €</span>
+                        </div>
+                        <div class="price-savings">
+                            Ušetríte: ${savings.toFixed(2)} € (5 %)
+                        </div>
+                    </div>
+
+                    <div class="shipping-info">
+                        Doručenie: <span>u vás už 24. 11. 2025</span>
+                    </div>
+                    
+                    <div class="action-row">
+                        <button onclick="addToCart('${product.id}')" class="btn-koza">
+                            🛒 DO KOŠÍKA
+                        </button>
+                        <button class="btn-secondary" onclick="startReservation('${product.id}')">
+                            📦 REZERVOVAŤ (Demo)
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 30px; display: flex; gap: 20px; color: var(--brand-700);">
+                        <button onclick="addToComparison('${product.id}')" style="background: none; border: none; padding: 0; color: var(--brand-700); cursor: pointer; text-decoration: none; font-size: 1em; font-weight: 600;">Pridať do porovnania</button>
+                        <a href="#" style="color: inherit; text-decoration: none;">Strážiť cenu</a>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // --- Init ---
+    document.addEventListener('DOMContentLoaded', renderProductDetail);
+</script>
+</body>
+</html>

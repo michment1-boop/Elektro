@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - ElektronikaPro</title>
+  <style>
+    /* VIZUÁLNE ÚPRAVY (Konzistentná Paleta a Štýly) */
+    :root{ 
+        --brand-900:#1a202c; 
+        --brand-700:#3182ce; 
+        --brand-500:#63b3ed; 
+        --accent:#ffb400; 
+        --muted:#718096; 
+        --card:#ffffff; 
+        --glass: rgba(255,255,255,0.06); 
+        --radius:16px; 
+        font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+    }
+    body {
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+      background: linear-gradient(180deg,#f7f9fc, #e3e8f0); 
+      color: var(--brand-900);
+    }
+    header {
+      background: var(--brand-900); 
+      color: white;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo svg{width:48px;height:48px}
+    nav {
+      display: flex;
+      gap: 12px;
+    }
+    nav a {
+      color:rgba(255,255,255,0.92);
+      text-decoration: none;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: background-color 0.2s;
+    }
+    nav a:hover {
+      background-color: rgba(255, 255, 255, 0.15); 
+    }
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: var(--radius); 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); 
+      border: 1px solid #e2e8f0;
+    }
+    input[type=text], input[type=number], button, textarea { 
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    button {
+      background-color: var(--brand-700);
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: var(--brand-500);
+    }
+    .product-item {
+      border-bottom: 1px solid #ccc;
+      padding: 10px 0;
+      display: flex; 
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .product-item:last-child {
+      border-bottom: none;
+    }
+    .product-actions button {
+        width: auto;
+        padding: 8px 15px;
+        margin: 5px;
+    }
+  </style>
+</head>
+<body>
+<header>
+<a href="stranka.html" style="text-decoration:none; color:white;">
+  <div class="logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <rect x="6" y="6" width="36" height="36" rx="8" fill="var(--brand-700)"/>
+        <path d="M12 18H36V22H16V26H36V30H12V34H36" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <div style="font-weight:800">Elektronika Pro Admin</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.9)">Správa produktov</div>
+    </div>
+  </div>
+</a>
+  <nav>
+    <a href="stranka.html">Domov</a>
+    <a href="onas.html" target="_blank">O nás</a>
+    <a href="kontakt.html" target="_blank">Kontakt</a>
+    <a href="admin.html" target="_blank">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+  <h1>Admin Panel</h1>
+  <p>Spravujte produkty vášho e-shopu.</p>
+
+  <h2>Pridať / Upraviť produkt</h2>
+  <input type="text" id="productName" placeholder="Názov produktu">
+  <input type="text" id="productDesc" placeholder="Popis produktu (krátky)">
+  <input type="number" id="productPrice" placeholder="Cena produktu">
+  <input type="text" id="productImg" placeholder="URL hlavného obrázku (pre kartu a hlavný detail)">
+  <textarea id="productGalleryURLs" placeholder="Galéria obrázkov (URL, každá na novom riadku)" rows="3"></textarea>
+  <textarea id="productFullDesc" placeholder="Viac info / Technické špecifikácie (dlhší text s HTML pre odseky a tučný text)" rows="6"></textarea>
+  <button onclick="handleAction()" id="mainActionButton">Pridať produkt</button>
+
+  <h2>Existujúce produkty</h2>
+  <div id="productList"></div>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem('products')) || [];
+let editingId = null; 
+
+function renderProducts(){
+  const list = document.getElementById('productList');
+  list.innerHTML = '';
+  
+  if (products.length === 0) {
+    list.innerHTML = '<p>Zatiaľ nemáte žiadne produkty.</p>';
+    return;
+  }
+
+  products.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'product-item';
+    
+    // Zobrazenie detailov
+    div.innerHTML = `
+        <div style="flex:1; min-width: 250px;">
+            <strong>${p.title}</strong> - ${parseFloat(p.price).toFixed(2)} €
+            <div style="font-size: 0.9em; color: var(--muted);">${p.desc}</div>
+        </div>
+        <div class="product-actions">
+            <button onclick='editProduct("${p.id}")' style="background:var(--brand-700); margin-right: 5px;">Upraviť</button>
+            <button onclick='deleteProduct("${p.id}")' style="background:#ef4444;">Odstrániť</button>
+        </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function editProduct(id){
+  const product = products.find(p => p.id === id);
+  if (!product) return;
+  
+  // 1. Nastaviť globálny stav pre úpravu
+  editingId = id;
+
+  // 2. Naplniť formulár
+  document.getElementById('productName').value = product.title;
+  document.getElementById('productDesc').value = product.desc;
+  document.getElementById('productPrice').value = product.price;
+  document.getElementById('productImg').value = product.img;
+  // NOVÉ: Zlúčenie poľa galérie
+  document.getElementById('productGalleryURLs').value = (product.gallery ? product.gallery.join('\n') : ''); 
+  document.getElementById('productFullDesc').value = product.fullDesc || '';
+
+  // 3. Zmeniť text tlačidla
+  document.getElementById('mainActionButton').textContent = 'Uložiť zmeny produktu';
+  
+  // 4. Scroll na formulár
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleAction(){
+  const title = document.getElementById('productName').value;
+  const desc = document.getElementById('productDesc').value;
+  const priceStr = document.getElementById('productPrice').value;
+  const img = document.getElementById('productImg').value;
+  const galleryURLsStr = document.getElementById('productGalleryURLs').value; 
+  const fullDesc = document.getElementById('productFullDesc').value; 
+  
+  const price = parseFloat(priceStr);
+  
+  // Spracovanie galérie: split reťazca podľa nového riadku a filtrovanie prázdnych riadkov
+  const gallery = galleryURLsStr.split('\n').map(url => url.trim()).filter(url => url !== '');
+  
+  if(title && desc && priceStr && !isNaN(price)){
+    if(editingId){
+      // --- Logika Úpravy ---
+      const index = products.findIndex(p => p.id === editingId);
+      if(index !== -1) {
+        products[index].title = title;
+        products[index].desc = desc;
+        products[index].price = price;
+        products[index].img = img;
+        products[index].gallery = gallery; 
+        products[index].fullDesc = fullDesc; 
+      }
+      
+      // Reset stavu po uložení
+      editingId = null;
+      document.getElementById('mainActionButton').textContent = 'Pridať produkt';
+
+    } else {
+      // --- Logika Pridania ---
+      const id = Date.now().toString();
+      products.push({id, title, desc, price, img, gallery, fullDesc}); 
+    }
+
+    localStorage.setItem('products', JSON.stringify(products));
+    renderProducts();
+    
+    // Vyčistiť formulár
+    document.getElementById('productName').value = '';
+    document.getElementById('productDesc').value = '';
+    document.getElementById('productPrice').value = '';
+    document.getElementById('productImg').value = '';
+    document.getElementById('productGalleryURLs').value = '';
+    document.getElementById('productFullDesc').value = ''; 
+
+  } else {
+    alert('Vyplňte všetky polia a pre cenu zadajte platné číslo');
+  }
+}
+
+function deleteProduct(id){
+  if (confirm('Naozaj chcete tento produkt odstrániť?')){
+      const idx = products.findIndex(p => p.id === id);
+      if (idx !== -1) {
+        products.splice(idx, 1);
+        localStorage.setItem('products', JSON.stringify(products));
+        renderProducts();
+        
+        // Ak bol práve mazaný produkt ten, ktorý sme upravovali, resetujeme formulár
+        if (editingId === id) {
+            editingId = null;
+            document.getElementById('mainActionButton').textContent = 'Pridať produkt';
+            document.getElementById('productName').value = '';
+            document.getElementById('productDesc').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productImg').value = '';
+            document.getElementById('productGalleryURLs').value = '';
+            document.getElementById('productFullDesc').value = '';
+        }
+      }
+  }
+}
+
+// Inicializácia
+renderProducts();
+</script>
+
+<footer>
+  © 2025 ElektronikaPro – Všetky práva vyhradené
+</footer>
+</body>
+</html>

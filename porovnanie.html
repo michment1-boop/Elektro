@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Porovnanie produktov - Elektronika Pro</title>
+    <style>
+        /* VIZUÁLNE ÚPRAVY: Konzistentná paleta a štýly */
+        :root{ 
+            --brand-900:#1a202c; 
+            --brand-700:#3182ce; 
+            --brand-500:#63b3ed; 
+            --accent:#ffb400; 
+            --muted:#718096; 
+            --card:#ffffff; 
+            --glass: rgba(255,255,255,0.06); 
+            --radius:16px; 
+            --action-green: #48bb48;
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+        }
+        *{box-sizing:border-box}
+        body{margin:0;background:linear-gradient(180deg,#f7f9fc, #e3e8f0);color:var(--brand-900)}
+        header{
+            background:var(--brand-900); 
+            color:white;
+            padding:20px 24px;
+            display:flex;
+            align-items:center;
+            gap:20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo{display:flex;align-items:center;gap:12px}
+        .logo svg{width:48px;height:48px}
+        nav{margin-left:auto;display:flex;gap:12px}
+        nav a{
+            color:rgba(255,255,255,0.92);
+            text-decoration:none;
+            font-weight:600;
+            padding: 8px 12px; 
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15); 
+            color: white;
+        }
+        .container{max-width:1400px;margin:32px auto;padding:0 16px}
+        .muted{color:var(--muted);font-size:14px}
+        .btn { background: var(--brand-700); color: white; padding: 10px 15px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; transition: background 0.3s; }
+        .btn-danger { background: #ef4444; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn:hover { background: var(--brand-500); }
+
+        /* Porovnávacia tabuľka */
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px; /* Rozostup medzi riadkami */
+            margin-top: 30px;
+            background: var(--card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06); 
+        }
+        .comparison-table th, .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .comparison-table th {
+            background: #f7f9fc;
+            width: 20%;
+            font-weight: 700;
+            color: var(--brand-900);
+            vertical-align: top;
+        }
+        .product-header {
+            text-align: center !important;
+            font-weight: 700;
+            padding-top: 25px !important;
+            background: var(--card);
+        }
+        .product-image img {
+            max-width: 150px;
+            max-height: 100px;
+            object-fit: contain;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .product-image button {
+             margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<header>
+<a href="stranka.html" style="text-decoration:none; color:white;">
+<div class="logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <rect x="6" y="6" width="36" height="36" rx="8" fill="var(--brand-700)"/>
+        <path d="M12 18H36V22H16V26H36V30H12V34H36" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+        <div style="font-weight:800">Elektronika Pro</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.9)">Profesionálny e-shop</div>
+    </div>
+</div>
+</a>
+    <nav>
+        <a href="kosik.html">Košík</a>
+        <a href="stranka.html#products">Produkty</a>
+        <a href="onas.html" target="_blank">O nás</a>
+        <a href="kontakt.html" target="_blank">Kontakt</a>
+        <a href="admin.html" target="_blank">Admin</a>
+    </nav>
+</header>
+
+<main class="container">
+    <h1>Porovnanie produktov</h1>
+    <p id="comparisonStatus" class="muted">Načítavam produkty pre porovnanie...</p>
+    
+    <button onclick="clearComparison()" class="btn btn-danger" style="margin-bottom: 20px; display: none;" id="clearBtn">Vyčistiť porovnanie</button>
+
+    <div id="comparisonTableContainer">
+        </div>
+</main>
+
+<script>
+    // --- Spoločné funkcie pre prístup k produktom a porovnávaniu ---
+    function getProducts(){
+        const p = localStorage.getItem('products');
+        return p ? JSON.parse(p) : [];
+    }
+    function getComparisonList(){
+        return JSON.parse(localStorage.getItem('comparison_list') || '[]');
+    }
+    function setComparisonList(list){
+        localStorage.setItem('comparison_list', JSON.stringify(list));
+        renderComparisonTable();
+    }
+
+    // --- Funkcie porovnávania ---
+    function removeProductFromComparison(id){
+        let list = getComparisonList();
+        list = list.filter(productId => productId !== id);
+        setComparisonList(list);
+    }
+
+    function clearComparison(){
+        if(confirm('Naozaj chcete vyčistiť zoznam porovnávania?')){
+            localStorage.removeItem('comparison_list');
+            renderComparisonTable();
+        }
+    }
+
+    function renderComparisonTable(){
+        const productIds = getComparisonList();
+        const allProducts = getProducts();
+        const productsToCompare = productIds.map(id => allProducts.find(p => p.id === id)).filter(p => p);
+        const container = document.getElementById('comparisonTableContainer');
+        const status = document.getElementById('comparisonStatus');
+        const clearBtn = document.getElementById('clearBtn');
+        
+        container.innerHTML = '';
+        clearBtn.style.display = 'none';
+
+        if (productsToCompare.length === 0) {
+            status.innerHTML = 'Zoznam porovnávania je prázdny. Produkty môžete pridať na stránke detailu produktu.';
+            return;
+        }
+
+        status.innerHTML = `Porovnávate ${productsToCompare.length} produkt(y).`;
+        clearBtn.style.display = 'inline-block';
+
+        const attributeRows = [
+            { key: 'title', label: 'Produkt', type: 'header' },
+            { key: 'price', label: 'Cena', type: 'price' },
+            { key: 'desc', label: 'Krátky popis', type: 'text' },
+            { key: 'fullDesc', label: 'Technické info', type: 'longtext' },
+            { key: 'id', label: 'Akcie', type: 'actions' },
+        ];
+
+        let tableHTML = `<table class="comparison-table"><thead><tr><th>Atribút</th>`;
+        
+        // Hlavička s obrázkami a tlačidlami
+        productsToCompare.forEach(p => {
+            tableHTML += `<th class="product-header product-image">
+                <img src="${p.img}" alt="${p.title}" />
+                <a href="produkt.html?id=${p.id}" style="color:var(--brand-900); text-decoration:none;">${p.title}</a>
+                <button onclick="removeProductFromComparison('${p.id}')" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.9em;">Odstrániť</button>
+            </th>`;
+        });
+        tableHTML += `</tr></thead><tbody>`;
+
+        // Riadky s atribútmi
+        attributeRows.forEach(row => {
+            if (row.key === 'title' || row.key === 'id') return;
+            
+            tableHTML += `<tr><th>${row.label}</th>`;
+            
+            productsToCompare.forEach(p => {
+                let content = p[row.key] || 'N/A';
+                
+                if (row.type === 'price') {
+                    content = `${parseFloat(content).toFixed(2)} €`;
+                } else if (row.type === 'longtext') {
+                    const plainText = document.createElement('div');
+                    // Odstránenie HTML tagov pre čisté zobrazenie v tabuľke
+                    plainText.innerHTML = content.replace(/<[^>]*>/g, ''); 
+                    content = plainText.textContent.substring(0, 100) + (plainText.textContent.length > 100 ? '...' : '');
+                } 
+
+                tableHTML += `<td>${content}</td>`;
+            });
+            tableHTML += `</tr>`;
+        });
+
+        tableHTML += `</tbody></table>`;
+        container.innerHTML = tableHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', renderComparisonTable);
+    window.addEventListener('storage', renderComparisonTable);
+</script>
+</body>
+</html>

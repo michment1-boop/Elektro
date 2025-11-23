@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Košík - Elektronika Pro</title>
+    <style>
+        /* VIZUÁLNE ÚPRAVY: Konzistentná paleta a štýly */
+        :root{ 
+            --brand-900:#1a202c; 
+            --brand-700:#3182ce; 
+            --brand-500:#63b3ed; 
+            --accent:#ffb400; 
+            --muted:#718096; 
+            --card:#ffffff; 
+            --glass: rgba(255,255,255,0.06); 
+            --radius:16px; 
+            --action-green: #48bb48; 
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+        }
+        *{box-sizing:border-box}
+        body{margin:0;background:linear-gradient(180deg,#f7f9fc, #e3e8f0);color:var(--brand-900)}
+        header{
+            background:var(--brand-900); 
+            color:white;
+            padding:20px 24px;
+            display:flex;
+            align-items:center;
+            gap:20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo{display:flex;align-items:center;gap:12px}
+        .logo svg{width:48px;height:48px}
+        nav{margin-left:auto;display:flex;gap:12px}
+        /* ÚPRAVA NAVIGÁCIE: Tlačidlá s paddingom a zaoblením */
+        nav a{
+            color:rgba(255,255,255,0.92);
+            text-decoration:none;
+            font-weight:600;
+            padding: 8px 12px; 
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15); 
+            color: white;
+        }
+        .container{max-width:1200px;margin:32px auto;padding:0 16px}
+        .cart-content{max-width:800px;margin:auto;background:var(--card);padding:32px;border-radius:var(--radius);box-shadow:0 10px 30px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;}
+        .muted{color:var(--muted);font-size:14px}
+        .btn{background:var(--brand-700);color:white;padding:12px 18px;border-radius:10px;border:none;cursor:pointer; transition: background 0.3s;}
+        .btn:hover { background: var(--brand-500); }
+        .btn-success { background: var(--action-green); transition: background 0.3s;}
+        .btn-success:hover { background: #3c9e3c; }
+
+        .product-summary {
+            display: flex;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .product-summary img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+        .price-summary {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--brand-900);
+            margin-top: 15px;
+        }
+        /* Štýly pre realistický platobný formulár */
+        .payment-method-box {
+            padding: 10px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 15px; cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .payment-method-box:hover {
+            border-color: var(--brand-500);
+            background-color: #f7f9fc;
+        }
+        .payment-method-box.primary {
+            border: 1px solid var(--brand-700); 
+            background: #ebf8ff;
+        }
+        .bank-logo {
+            display: inline-block;
+            width: 25px; /* Pevná šírka pre konzistenciu */
+            height: 25px;
+            vertical-align: middle;
+            margin-right: 10px;
+            /* Jednoduchá vizuálna reprezentácia */
+            background-color: var(--brand-700); 
+            border-radius: 4px;
+            text-align: center;
+            line-height: 25px;
+            font-size: 12px;
+            color: white;
+            font-weight: bold;
+        }
+        .apple-pay-button {
+            height: 48px; 
+            width: 100%; 
+            border-radius: 8px; 
+            background: black; 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 1.1em; 
+            cursor: pointer;
+        }
+        .apple-pay-button .apple-logo {
+            font-size: 1.5em;
+            line-height: 1;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+<header>
+<a href="stranka.html" style="text-decoration:none; color:white;">
+<div class="logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <rect x="6" y="6" width="36" height="36" rx="8" fill="var(--brand-700)"/>
+        <path d="M12 18H36V22H16V26H36V30H12V34H36" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+        <div style="font-weight:800">Elektronika Pro</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.9)">Profesionálny e-shop</div>
+    </div>
+</div>
+</a>
+    <nav>
+        <a href="kosik.html">Košík</a>
+        <a href="stranka.html#products">Produkty</a>
+        <a href="onas.html" target="_blank">O nás</a>
+        <a href="kontakt.html" target="_blank">Kontakt</a>
+        <a href="admin.html" target="_blank">Admin</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="cart-content" id="cartPageContent">
+        <h1>Váš nákupný košík</h1>
+        <div id="cartItemsList"></div>
+    </div>
+</main>
+
+<script>
+    function getProducts(){
+        const p = localStorage.getItem('products');
+        return p ? JSON.parse(p) : [];
+    }
+    function getCart(){ return JSON.parse(localStorage.getItem('demo_cart')||'[]'); }
+    function setCart(c){ localStorage.setItem('demo_cart',JSON.stringify(c)); renderCart(); }
+
+    function renderCart(){
+        const list = document.getElementById('cartItemsList');
+        const cart = getCart(); 
+        const products = getProducts();
+        
+        if(cart.length === 0){
+            list.innerHTML = `<p class="muted">Váš košík je prázdny. <a href="stranka.html" style="color:var(--brand-700)">Začnite nakupovať.</a></p>`;
+            return;
+        }
+
+        let html = '';
+        let total = 0;
+
+        cart.forEach(ci => {
+            const p = products.find(x => x.id === ci.id);
+            if (!p) return; 
+            
+            const line = p.price * ci.q;
+            total += line;
+            
+            html += `
+                <div style="display:flex;gap:15px;align-items:center;padding:15px 0;border-top:1px solid #eef6ff">
+                    <img src="${p.img}" style="width:80px;height:60px;object-fit:contain;border-radius:6px; background:#f3f7ff"/>
+                    <div style="flex:1">
+                        <div style="font-weight:700"><a href="produkt.html?id=${p.id}" style="text-decoration:none; color:var(--brand-700)">${p.title}</a></div>
+                        <div class="muted">€${p.price.toFixed(2)} x ${ci.q}</div>
+                    </div>
+                    <div style="text-align:right">
+                        <div style="font-weight:700">€${line.toFixed(2)}</div>
+                        <div style="margin-top:8px; display:flex; gap:4px">
+                            <button onclick="changeQty('${ci.id}',1)" class="btn" style="padding:4px 8px; font-size: 1em;">+</button>
+                            <button onclick="changeQty('${ci.id}',-1)" class="btn" style="background:#ddd; color:#333; padding:4px 8px; font-size: 1em;">-</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Sumár a tlačidlá
+        html += `
+            <div style="border-top:2px solid var(--brand-900);padding-top:15px;margin-top:15px;display:flex;justify-content:space-between;align-items:center">
+                <div><strong>Celková suma</strong><div class="muted">bez dopravy</div></div>
+                <div style="font-weight:800; font-size:1.4em">€${total.toFixed(2)}</div>
+            </div>
+            <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end">
+                <button class="btn" onclick="checkout()">Prejsť k platbe</button>
+                <button onclick="clearCart()" class="btn" style="background:#ef4444; color:white;">Vymazať košík</button>
+            </div>
+        `;
+        list.innerHTML = html;
+    }
+
+    function changeQty(id, delta){ 
+        const cart = getCart(); 
+        const item = cart.find(x => x.id === id); 
+        if(!item) return; 
+        
+        item.q += delta; 
+        
+        if(item.q <= 0) { 
+            const idx = cart.findIndex(x => x.id === id); 
+            cart.splice(idx, 1); 
+        } 
+        setCart(cart); 
+    }
+    
+    function clearCart(){ 
+        if(confirm('Naozaj chcete vymazať celý košík?')){
+            localStorage.removeItem('demo_cart'); 
+            renderCart(); 
+        }
+    }
+
+    function simulatePayment(){ 
+        localStorage.removeItem('demo_cart'); 
+        document.getElementById('cartPageContent').innerHTML = `
+            <h1>✅ Platba úspešná</h1>
+            <p class="muted">Transakcia bola schválená a objednávka je pripravená na expedíciu.</p>
+            <p>Ďakujeme za váš nákup! Váš ID objednávky je: #SK123456789 (Demo)</p>
+            <div style="margin-top:10px">
+                <button onclick="window.location.href='stranka.html'" class="btn">Pokračovať v nákupe</button>
+            </div>`; 
+    }
+
+    // SIMULÁCIA PLATOBNEJ BRÁNY (platba kartou)
+    function simulatePaymentGateway(total) {
+        const pageContent = document.getElementById('cartPageContent'); 
+        pageContent.innerHTML = `
+            <h1>Simulácia platobnej brány</h1>
+            <p class="muted">Suma na úhradu: <strong>€${total.toFixed(2)}</strong></p>
+            <div style="max-width: 400px; margin: 20px auto; padding: 30px; border: 1px solid #ddd; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <p style="text-align: center;">
+                    <span style="font-size: 1.5em; color: navy; font-weight: bold; margin-right: 15px;">VISA</span>
+                    <span style="font-size: 1.5em; color: darkorange; font-weight: bold;">Mastercard</span>
+                </p>
+                
+                <input type="text" placeholder="Číslo karty" value="4567 1234 9876 5432" style="width:100%; padding: 10px; margin-bottom: 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box;">
+                <input type="text" placeholder="Meno na karte" value="Janko Hraško" style="width:100%; padding: 10px; margin-bottom: 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box;">
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" placeholder="MM/RR" value="12/26" style="width:50%; padding: 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box;">
+                    <input type="text" placeholder="CVC" value="123" style="width:50%; padding: 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box;">
+                </div>
+                <button onclick="simulatePayment()" class="btn" style="width: 100%; margin-top: 20px; padding: 12px; background: var(--action-green);">Zaplatiť €${total.toFixed(2)} (Simulácia)</button>
+            </div>
+            <a href="#" onclick="window.location.reload()" style="color: var(--brand-700); display: block; text-align: center;">Späť na výber platby</a>
+        `;
+    }
+
+    // NOVÁ FUNKCIA: SIMULÁCIA INTERNET BANKINGU
+    function simulateInternetBanking(total) {
+        const pageContent = document.getElementById('cartPageContent');
+        pageContent.innerHTML = `
+            <h1>Internet banking</h1>
+            <p class="muted">Suma na úhradu: <strong>€${total.toFixed(2)}</strong>. Vyberte svoju banku:</p>
+            
+            <div style="max-width: 400px; margin: 20px auto;">
+                <div class="payment-method-box primary" onclick="simulatePayment()">
+                    <span class="bank-logo" style="background: #e21c25;">T</span> TatraPay
+                </div>
+                <div class="payment-method-box" onclick="simulatePayment()">
+                    <span class="bank-logo" style="background: #008035;">S</span> SporoPay (SLSP)
+                </div>
+                <div class="payment-method-box" onclick="simulatePayment()">
+                    <span class="bank-logo" style="background: #00a0e3;">Č</span> ČSOB Platba
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <a href="#" onclick="window.location.reload()" style="color: var(--brand-700);">Späť na výber metódy</a>
+                </div>
+            </div>
+        `;
+    }
+
+    // NOVÁ FUNKCIA: SIMULÁCIA APPLE PAY / GOOGLE PAY
+    function simulateApplePay(total) {
+        const pageContent = document.getElementById('cartPageContent');
+        pageContent.innerHTML = `
+            <h1>Rýchla platba</h1>
+            <p class="muted">Potvrďte platbu pre zariadenie (Simulácia)</p>
+            
+            <div style="max-width: 350px; margin: 20px auto; padding: 30px; border: 1px solid #ddd; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center;">
+                <h3 style="margin-top: 0; color: var(--brand-900);">Platba sumy</h3>
+                <div style="font-size: 2em; font-weight: 800; color: var(--action-green); margin-bottom: 20px;">€${total.toFixed(2)}</div>
+                
+                <div style="font-weight: 600; color: var(--brand-900);">Apple Pay / Google Pay</div>
+                <div class="muted">Karta: VISA ** 1234</div>
+
+                <div class="apple-pay-button" onclick="simulatePayment()" style="margin-top: 20px;">
+                    <span class="apple-logo"></span> Zaplatiť
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="#" onclick="window.location.reload()" style="color: var(--brand-700);">Zrušiť a vybrať inú metódu</a>
+            </div>
+        `;
+    }
+
+    function checkout(){ 
+        const cart = getCart(); 
+        if(cart.length === 0){ 
+            alert('Košík je prázdny'); 
+            return; 
+        } 
+        const pageContent = document.getElementById('cartPageContent'); 
+        let total = 0; 
+        const products = getProducts(); 
+        
+        cart.forEach(ci => { 
+            const p = products.find(x => x.id === ci.id); 
+            total += p.price * ci.q; 
+        }); 
+        
+        // VIZUÁLNE REALISTICKÁ SIMULÁCIA (Výber metódy)
+        pageContent.innerHTML = `
+            <h1>Vyberte spôsob platby</h1>
+            <p class="muted">Suma: <strong>€${total.toFixed(2)}</strong>. Zvoľte spôsob úhrady:</p>
+            
+            <div style="border: 1px solid #ccc; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                <h3 style="margin-top: 0; color: var(--brand-900);">Platba kartou / Online platba</h3>
+                
+                <div class="payment-method-box primary" 
+                     onclick="simulatePaymentGateway(${total})">
+                    💳 Platobná brána (VISA, Mastercard, štandardná platba)
+                </div>
+
+                <div class="payment-method-box" 
+                     onclick="simulateInternetBanking(${total})">
+                    🏦 Internet banking (TatraPay, ČSOB, SLSP)
+                </div>
+
+                <div class="payment-method-box" 
+                     onclick="simulateApplePay(${total})">
+                     Apple Pay / G Pay (Rýchla platba)
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px">
+                <button onclick="window.location.reload()" class="btn" style="background:#ddd; color:#333;">Späť na košík</button>
+            </div>
+        `; 
+    }
+
+    // --- Init ---
+    document.addEventListener('DOMContentLoaded', renderCart);
+    window.addEventListener('storage', renderCart); 
+</script>
+</body>
+</html>

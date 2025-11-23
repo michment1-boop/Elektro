@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Elektronika Pro – Profesionálny e-shop</title>
+<style>
+/* VIZUÁLNE ÚPRAVY: Zjemnená paleta a tiene */
+:root{ 
+    --brand-900:#1a202c; /* Nový Deep Navy */
+    --brand-700:#3182ce; /* Nová Profesionálna Modrá */ 
+    --brand-500:#63b3ed; 
+    --accent:#ffb400; 
+    --muted:#718096; /* Nová Moderná Sivá */
+    --card:#ffffff; 
+    --glass: rgba(255,255,255,0.06); 
+    --radius:16px; /* Zväčšené zaoblenie */
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+}
+*{box-sizing:border-box}
+body{
+    margin:0;
+    /* Zjemnený background */
+    background:linear-gradient(180deg,#f7f9fc, #e3e8f0); 
+    color:var(--brand-900);
+}
+header{
+    /* Zmena: Solidná farba namiesto gradientu */
+    background:var(--brand-900); 
+    color:white;
+    padding:20px 24px; /* Väčší padding */
+    display:flex;
+    align-items:center;
+    gap:20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:48px;height:48px}
+nav{margin-left:auto;display:flex;gap:12px}
+/* ÚPRAVA NAVIGÁCIE: Tlačidlá s paddingom a zaoblením */
+nav a{
+    color:rgba(255,255,255,0.92);
+    text-decoration:none;
+    font-weight:600;
+    padding: 8px 12px; 
+    border-radius: 8px;
+    transition: background-color 0.2s, color 0.2s;
+}
+/* Nový hover efekt */
+nav a:hover {
+    background-color: rgba(255, 255, 255, 0.15); 
+    color: white;
+}
+
+.container{max-width:1200px;margin:32px auto;padding:0 16px}
+.hero{display:grid;grid-template-columns:1fr 420px;gap:30px;align-items:center}
+.hero-card{
+    background:var(--card);
+    padding:32px; /* Väčší padding */
+    border-radius:var(--radius);
+    /* Zjemnený tieň */
+    box-shadow:0 10px 30px rgba(0,0,0,0.06); 
+    border: 1px solid #e2e8f0;
+}
+/* ÚPRAVA HERO H1 */
+.hero h1{margin:0 0 12px;font-size:36px; line-height: 1.1;}
+.hero p{margin:0 0 15px;color:var(--muted)}
+
+.search-bar{display:flex;gap:10px;margin-top:0}
+.search-bar input{
+    flex:1;
+    padding:14px; /* Väčší padding */
+    border-radius:10px;
+    border:1px solid #e6eef8;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+/* Nový focus efekt pre input */
+.search-bar input:focus{
+    outline: none;
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+.btn{
+    /* Použitie novej brand farby */
+    background:var(--brand-700);
+    color:white;
+    padding:14px 20px; /* Väčší padding pre tlačidlo */
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+.btn:hover {
+    background: var(--brand-500);
+}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,300px));gap:24px;margin-top:32px;justify-content:center;}
+.product{
+    background:var(--card);
+    padding:20px; /* Väčší padding */
+    border-radius:var(--radius);
+    /* Zjemnený tieň a hover efekt */
+    box-shadow:0 4px 15px rgba(0,0,0,0.04);
+    border: 1px solid #f1f5f9;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display:flex;
+    flex-direction:column;
+    gap:10px
+}
+.product:hover {
+    transform: translateY(-2px);
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+.product a { text-decoration: none; color: inherit; } 
+.product img{width:100%;height:180px;object-fit:contain;border-radius:8px;background:linear-gradient(180deg,#fff,#f3f7ff)}
+.price-row{display:flex;justify-content:space-between;align-items:center}
+.price{font-weight:700; font-size: 1.2em;}
+.footer{margin-top:40px;padding:20px;background:transparent;border-top:1px solid #eef3fb;border-radius:8px}
+.cart-btn{position:fixed;right:24px;bottom:24px;background:var(--brand-700);color:white;padding:16px;border-radius:999px;box-shadow:0 12px 30px rgba(15,107,255,0.2);border:none; text-decoration: none; font-size: 1.1em;}
+.cart-btn:hover { background: var(--brand-500); }
+@media (max-width:880px){ .hero{grid-template-columns:1fr} }
+.muted{color:var(--muted);font-size:14px}
+.tag{background:#e2e8f0;color: var(--brand-900);padding:8px 12px;border-radius:999px;font-weight:600;font-size:0.85em;}
+</style>
+</head>
+<body>
+<header>
+<a href="stranka.html" style="text-decoration:none; color:white;">
+<div class="logo">
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+    <rect x="6" y="6" width="36" height="36" rx="8" fill="var(--brand-700)"/>
+    <path d="M12 18H36V22H16V26H36V30H12V34H36" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div>
+<div style="font-weight:800">Elektronika Pro</div>
+<div style="font-size:12px;color:rgba(255,255,255,0.9)">Profesionálny e-shop</div>
+</div>
+</div>
+</a>
+<nav>
+<a href="kosik.html">Košík</a>
+<a href="onas.html" target="_blank">O nás</a>
+<a href="kontakt.html" target="_blank">Kontakt</a>
+<a href="admin.html" target="_blank">Admin</a>
+</nav>
+</header>
+
+<main class="container">
+<section class="hero">
+<div class="hero-card">
+<h1>Kvalitná elektronika. Rýchle doručenie. Záruka.</h1>
+<p class="muted">Vyberte si z telefónov, notebookov, smart príslušenstva a domácich zariadení. Demo e-shop s plne funkčným frontendom — košík, checkout (simulovaný).</p>
+<div class="search-bar">
+<input id="search" placeholder="Hľadať produkty..." />
+<button class="btn" onclick="searchProducts()">Hľadať</button>
+</div>
+<div style="margin-top:20px;display:flex;gap:10px;align-items:center">
+<div class="tag">Doprava do 48h</div>
+<div class="tag">14 dní na vrátenie</div>
+</div>
+</div>
+</section>
+
+<section id="products">
+<h2 style="margin-top:40px">Produkty</h2>
+<div class="products" id="productsGrid"></div>
+</section>
+
+<div class="footer">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+<div>© 2025 Elektronika Pro</div>
+</div>
+</div>
+</main>
+
+<a href="kosik.html" class="cart-btn">🛒 Košík (<span id="cartCount">0</span>)</a>
+
+<script>
+// --- Produkty a košík ---
+function getProducts(){
+  const p = localStorage.getItem('products');
+  return p ? JSON.parse(p) : [];
+}
+function getCart(){ return JSON.parse(localStorage.getItem('demo_cart')||'[]'); }
+function setCart(c){ localStorage.setItem('demo_cart',JSON.stringify(c)); updateCartCount(); }
+
+// Pridanie do košíka (používa sa z renderProducts)
+function addToCart(id){ 
+    const cart = getCart(); 
+    const item = cart.find(x => x.id === id); 
+    if(item) item.q++; 
+    else cart.push({id, q:1}); 
+    setCart(cart); 
+    alert('Pridané do košíka'); 
+}
+
+function updateCartCount(){ 
+    const c = getCart().reduce((s,i) => s + i.q, 0); 
+    document.getElementById('cartCount').innerText = c; 
+}
+
+function renderProducts(filter=""){
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML='';
+  const products = getProducts().filter(p => p.title.toLowerCase().includes(filter.toLowerCase()) || p.desc.toLowerCase().includes(filter.toLowerCase()));
+  
+  products.forEach(p => {
+    const div = document.createElement('div');
+    div.className='product';
+    // Link na detail produktu: produkt.html?id=ID_PRODUKTU
+    div.innerHTML=`
+      <a href="produkt.html?id=${p.id}">
+        <img src="${p.img}" alt="${p.title}" />
+        <div style="flex:1">
+          <h4>${p.title}</h4>
+          <p class="muted">${p.desc}</p>
+        </div>
+      </a>
+      <div class="price-row">
+        <div class="price">€${p.price.toFixed(2)}</div>
+        <div>
+          <button onclick="addToCart('${p.id}')" class="btn">Pridať</button>
+        </div>
+      </div>`;
+    grid.appendChild(div);
+  })
+}
+
+function searchProducts(){ renderProducts(document.getElementById('search').value); }
+
+// --- Init ---
+renderProducts();
+updateCartCount();
+
+// --- Aktualizácia produktov z admin.html ---
+window.addEventListener('storage', function(e){ 
+    if(e.key === 'products') renderProducts();
+    if(e.key === 'demo_cart') updateCartCount();
+});
+</script>
+</body>
+</html>

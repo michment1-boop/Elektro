@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontakt - ElektronikaPro</title>
+<style>
+/* VIZUÁLNE ÚPRAVY (Konzistentná Paleta a Štýly) */
+:root{ 
+    --brand-900:#1a202c; 
+    --brand-700:#3182ce; 
+    --brand-500:#63b3ed; 
+    --accent:#ffb400; 
+    --muted:#718096; 
+    --card:#ffffff; 
+    --glass: rgba(255,255,255,0.06); 
+    --radius:16px; 
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+}
+body {
+    margin:0;
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+    background: linear-gradient(180deg,#f7f9fc, #e3e8f0); 
+    color: var(--brand-900);
+}
+header {
+    background: var(--brand-900); 
+    color: white;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo svg{width:48px;height:48px}
+nav {
+    display: flex;
+    gap: 12px;
+}
+nav a {
+    color:rgba(255,255,255,0.92);
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+}
+nav a:hover {
+    background-color: rgba(255, 255, 255, 0.15); 
+}
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: var(--radius); 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06); 
+    border: 1px solid #e2e8f0;
+    color: var(--brand-900);
+}
+h1 {
+    margin-top: 0;
+    color: var(--brand-900);
+}
+footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    background: var(--brand-900); 
+    color: white;
+}
+a.back {
+    text-decoration:none; 
+    color:var(--brand-700); 
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+<header>
+<a href="stranka.html" style="text-decoration:none; color:white;">
+<div class="logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <rect x="6" y="6" width="36" height="36" rx="8" fill="var(--brand-700)"/>
+        <path d="M12 18H36V22H16V26H36V30H12V34H36" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <div style="font-weight:800">Elektronika Pro</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.9)">Profesionálny e-shop</div>
+    </div>
+</div>
+</a>
+<nav>
+<a href="stranka.html">Domov</a>
+<a href="onas.html" target="_blank">O nás</a>
+<a href="kontakt.html" target="_blank">Kontakt</a>
+<a href="admin.html" target="_blank">Admin</a>
+</nav>
+</header>
+
+
+<div class="container">
+<h1>Kontakt</h1>
+<p>Máte otázky alebo potrebujete pomoc? Kontaktujte nás prostredníctvom nižšie uvedených možností:</p>
+<ul>
+<li><strong>Email:</strong> podpora@elektronikapro.sk</li>
+<li><strong>Telefón:</strong> +421 900 123 456</li>
+<li><strong>Adresa:</strong> ElektronikaPro, Hlavná 123, Bratislava</li>
+</ul>
+<p><a href="stranka.html" class="back">Späť na hlavnú stránku</a></p>
+</div>
+
+
+<footer>
+© 2025 ElektronikaPro – Všetky práva vyhradené
+</footer>
+</body>
+</html>

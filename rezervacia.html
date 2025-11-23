@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title id="pageTitle">Rezervácia produktu - Elektronika Pro</title>
+    <style>
+        /* VIZUÁLNE ÚPRAVY: Konzistentná paleta a štýly */
+        :root{ 
+            --brand-900:#1a202c; 
+            --brand-700:#3182ce; 
+            --brand-500:#63b3ed; 
+            --accent:#ffb400; 
+            --muted:#718096; 
+            --card:#ffffff; 
+            --glass: rgba(255,255,255,0.06); 
+            --radius:16px; 
+            --action-green: #48bb48; 
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; 
+        }
+        *{box-sizing:border-box}
+        body{margin:0;background:linear-gradient(180deg,#f7f9fc, #e3e8f0);color:var(--brand-900)}
+        header{
+            background:var(--brand-900); 
+            color:white;
+            padding:20px 24px;
+            display:flex;
+            align-items:center;
+            gap:20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo{display:flex;align-items:center;gap:12px}
+        .logo svg{width:48px;height:48px}
+        nav{margin-left:auto;display:flex;gap:12px}
+        nav a{
+            color:rgba(255,255,255,0.92);
+            text-decoration:none;
+            font-weight:600;
+            padding: 8px 12px; 
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15); 
+            color: white;
+        }
+        .container{max-width:1200px;margin:32px auto;padding:0 16px}
+        .reservation-content{max-width:600px;margin:auto;background:var(--card);padding:32px;border-radius:var(--radius);box-shadow:0 10px 30px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;}
+        .muted{color:var(--muted);font-size:14px}
+        .btn{background:var(--brand-700);color:white;padding:12px 18px;border-radius:10px;border:none;cursor:pointer; transition: background 0.3s;}
+        .btn:hover { background: var(--brand-500); }
+        .btn-success { background: var(--action-green); transition: background 0.3s;}
+        .btn-success:hover { background: #3c9e3c; }
+
+        .product-summary {
+            display: flex;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .product-summary img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+        .price-summary {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--brand-900);
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+<header>
+<a href="stranka.html" style="text-decoration:none; color:white;">
+<div class="logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <rect width="48" height="48" rx="10" fill="white"/>
+        <path d="M12 30 L20 18 L28 30 Z" fill="var(--brand-700)"/>
+        <circle cx="36" cy="12" r="6" fill="var(--accent)"/>
+    </svg>
+    <div>
+        <div style="font-weight:800">Elektronika Pro</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.9)">Profesionálny e-shop</div>
+    </div>
+</div>
+</a>
+    <nav>
+        <a href="kosik.html">Košík</a>
+        <a href="stranka.html#products">Produkty</a>
+        <a href="onas.html" target="_blank">O nás</a>
+        <a href="kontakt.html" target="_blank">Kontakt</a>
+        <a href="admin.html" target="_blank">Admin</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="reservation-content" id="reservationContent">
+        <h1>Rezervácia produktu</h1>
+        <p class="muted">Potvrďte rezerváciu pre vyzdvihnutie v predajni.</p>
+        
+        <div id="productInfo">
+            <p class="muted">Načítavam detaily produktu...</p>
+        </div>
+
+        <div id="reservationForm" style="margin-top: 25px;">
+            <h2>Kontaktné údaje (Simulácia)</h2>
+            <input type="text" placeholder="Meno a priezvisko" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            <input type="email" placeholder="E-mail pre potvrdenie" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            <p class="muted">Rezervácia je platná 48 hodín.</p>
+
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="confirmReservation()" class="btn btn-success">Potvrdiť rezerváciu</button>
+                <a href="stranka.html" class="btn" style="background:#ddd; color:#333; text-decoration: none;">Zrušiť</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    function getProducts(){
+        const p = localStorage.getItem('products');
+        return p ? JSON.parse(p) : [];
+    }
+
+    function renderReservationPage(){
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        const products = getProducts();
+        const product = products.find(p => p.id === productId);
+        const infoDiv = document.getElementById('productInfo');
+
+        if (!product) {
+            infoDiv.innerHTML = `<p style="color:red; font-weight:bold;">Chyba: Produkt pre rezerváciu nebol nájdený.</p><a href="stranka.html" style="color:var(--brand-700)">Späť na produkty</a>`;
+            document.getElementById('reservationForm').style.display = 'none';
+            document.getElementById('pageTitle').innerText = "Chyba rezervácie";
+            return;
+        }
+
+        document.getElementById('pageTitle').innerText = "Rezervácia: " + product.title;
+        infoDiv.innerHTML = `
+            <div class="product-summary">
+                <img src="${product.img}" alt="${product.title}">
+                <div>
+                    <strong>${product.title}</strong>
+                    <p class="muted" style="margin: 5px 0;">Cena rezervácie (platba v predajni):</p>
+                    <div class="price-summary">${product.price.toFixed(2)} €</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function confirmReservation(){
+        // Simulácia uloženia rezervácie
+        document.getElementById('reservationContent').innerHTML = `
+            <h1>✅ Rezervácia potvrdená</h1>
+            <p class="muted">Vaša rezervácia bola úspešne prijatá. Potvrdzujúci e-mail bol odoslaný na zadanú adresu (simulácia).</p>
+            <p><strong>Ďakujeme za váš nákup!</strong></p>
+            <div style="margin-top: 25px;">
+                <a href="stranka.html" class="btn btn-success" style="text-decoration:none;">Pokračovať v nákupe</a>
+            </div>
+        `;
+    }
+
+    document.addEventListener('DOMContentLoaded', renderReservationPage);
+</script>
+</body>
+</html>
